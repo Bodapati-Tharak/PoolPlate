@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Pool and Relay — Dispatch Console</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Campus Pool and Relay, a concept for Swiggy</span>
+      </div>
+      <nav class="nav-links">
+        <a href="./">Student</a>
+        <a href="./rider.html">Rider</a>
+        <a href="./admin.html" class="active">Dispatch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <section class="card">
+      <div class="controls-bar">
+        <label class="switch-wrap">
+          <input type="checkbox" id="relay-toggle" />
+          <span>Relay Dispatch</span>
+        </label>
+        <button type="button" id="btn-scenario">Run scenario</button>
+        <button type="button" id="btn-sample" class="btn-secondary">Add sample orders</button>
+        <button type="button" id="btn-reset" class="btn-danger">Reset demo</button>
+        <form id="test-order-form" class="inline-form">
+          <select id="order-rest" aria-label="Restaurant"></select>
+          <select id="order-pickup" aria-label="Pickup point"></select>
+          <button type="submit" class="btn-secondary btn-sm">Create test order</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Jobs</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Relayed Jobs</div>
+        <div class="kpi-value" id="kpi-relay">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Km Saved</div>
+        <div class="kpi-value" id="kpi-saved-km">0 km</div>
+        <div class="kpi-sub" id="kpi-saved-pct">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rider Min Saved</div>
+        <div class="kpi-value" id="kpi-saved-min">0 min</div>
+      </div>
+    </section>
+
+    <div class="admin-grid">
+      <section class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h2 style="margin:0;">Live Campus Map</h2>
+          <span class="tiny" id="sim-speed-label"></span>
+        </div>
+        <svg id="admin-map" class="map-svg" viewBox="0 0 110 110"></svg>
+        <div class="map-legend">
+          <span>■ Orange square: Restaurant</span>
+          <span>◆ Blue diamond: Pickup point</span>
+          <span>◯ Grey ring (J): Junction</span>
+          <span>● Colored dot: Rider (ring = busy)</span>
+        </div>
+      </section>
+
+      <div>
+        <section class="card">
+          <h2>Normal vs Relay Comparison</h2>
+          <div id="comparison-card"><p class="muted">No relay yet</p></div>
+        </section>
+
+        <section class="card">
+          <h2>Event Log</h2>
+          <ul id="event-log" class="event-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Jobs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Route</th>
+              <th>Mode</th>
+              <th>Stage</th>
+              <th>Current Rider</th>
+              <th>ETA / Time</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./api-client.js"></script>
+  <script src="./map.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>

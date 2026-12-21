@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Pool and Relay — Rider App</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Campus Pool and Relay, a concept for Swiggy</span>
+      </div>
+      <nav class="nav-links">
+        <a href="./">Student</a>
+        <a href="./rider.html" class="active">Rider</a>
+        <a href="./admin.html">Dispatch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="row-between">
+        <div class="field" style="flex:1;">
+          <label for="rider-select">Acting as rider</label>
+          <select id="rider-select"></select>
+        </div>
+        <div style="padding-top:18px;">
+          <span id="rider-status" class="badge">Idle</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your Tasks</h2>
+      <div id="rider-tasks"></div>
+    </section>
+
+    <section class="card">
+      <h2>Route Map</h2>
+      <svg id="rider-map" class="map-svg" viewBox="0 0 110 110"></svg>
+      <div class="map-legend">
+        <span>■ Restaurant</span>
+        <span>◆ Pickup point</span>
+        <span>◯ Junction (J)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-jobs">0</div>
+          <div class="stat-lbl">Jobs Done</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-km">0</div>
+          <div class="stat-lbl">Km Driven</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-saved">0</div>
+          <div class="stat-lbl">Km Saved (Team)</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./api-client.js"></script>
+  <script src="./map.js"></script>
+  <script src="./rider.js"></script>
+</body>
+</html>
