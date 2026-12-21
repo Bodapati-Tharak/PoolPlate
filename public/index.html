@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Pool and Relay — Student App</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Campus Pool and Relay, a concept for Swiggy</span>
+      </div>
+      <nav class="nav-links">
+        <a href="./" class="active">Student</a>
+        <a href="./rider.html">Rider</a>
+        <a href="./admin.html">Dispatch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="selector-bar">
+        <div class="field">
+          <label for="student-select">Acting as</label>
+          <select id="student-select"></select>
+        </div>
+        <div class="field">
+          <label for="pickup-select">Pickup point</label>
+          <select id="pickup-select"></select>
+        </div>
+      </div>
+    </section>
+
+    <div id="screen-home"></div>
+    <div id="screen-menu" class="hidden"></div>
+    <div id="screen-pool" class="hidden"></div>
+  </main>
+
+  <div id="pay-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-top:0;">Demo payment, no real money</h3>
+      <p class="muted" id="modal-summary"></p>
+      <div class="field" style="margin: 12px 0;">
+        <label for="upi-input">UPI ID (simulated)</label>
+        <input type="text" id="upi-input" value="student@upi" />
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="button" id="modal-pay">Pay</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./api-client.js"></script>
+  <script src="./student.js"></script>
+</body>
+</html>

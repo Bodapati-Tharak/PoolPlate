@@ -1,0 +1,16 @@
+{
+  "name": "campus-pool-and-relay",
+  "version": "1.0.0",
+  "description": "Campus Pool and Relay — a food-delivery hackathon demo concept for Swiggy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings test-dispatch.js && node --no-warnings test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
