@@ -1,0 +1,12 @@
+node_modules
+data
+.git
+.env
+.env.*
+*.log
+*.db
+*.db-wal
+*.db-shm
+test.js
+test-dispatch.js
+README.md

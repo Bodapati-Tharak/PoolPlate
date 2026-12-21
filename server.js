@@ -66,7 +66,7 @@ function makeHttpError(status, message) {
 
 // General
 app.get('/api/health', handle((req, res) => {
-  res.json({ ok: true });
+  res.json({ ok: true, mode: 'server', db: config.DB_PATH === ':memory:' ? 'memory' : 'sqlite' });
 }));
 
 app.get('/api/config', handle((req, res) => {

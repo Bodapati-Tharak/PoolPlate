@@ -8,7 +8,13 @@ A working hackathon demo web product (a concept for Swiggy) combining **group ca
   - Rider app: `https://bodapati-tharak.github.io/PoolPlate/rider.html`
   - Dispatch console: `https://bodapati-tharak.github.io/PoolPlate/admin.html`
 
-> **Hosting note:** GitHub Pages serves static files only and cannot run the Node.js/Express + `node:sqlite` backend. On `*.github.io`, `public/api-client.js` automatically runs a faithful client-side demo engine persisted in `localStorage` (synced across tabs in the same browser) so every pool, savings, OTP, rider, and relay dispatch flow works live. To connect the GitHub Pages frontend to a separately hosted backend (e.g. Render), append `?api=https://your-backend-url` (or `?api=demo` to switch back to browser demo mode). When served directly by Express (`npm start`), it always uses the real SQLite backend API.
+> **Hosting note:** GitHub Pages serves static files only and cannot run the Node.js/Express + `node:sqlite` backend.
+> - Frontend API configuration lives in [public/config.js](public/config.js) (`window.POOLPLATE_API_BASE`).
+> - On startup, `public/api-client.js` probes `<apiBase>/api/health` (or same-origin `/api/health`).
+> - If the live backend responds `{ ok: true }`, **all** pool, ordering, relay, and savings requests hit the real Express + SQLite backend across all users, browsers, and devices, and **no** Browser Demo Mode banner is shown.
+> - If no backend URL is configured on `*.github.io` or the backend is unreachable, it automatically falls back to a local `localStorage` demo mode and displays the Browser Demo Mode banner (with a retry button when a backend URL is configured).
+> - You can override per browser session with `?api=https://your-backend-url` or `?api=demo`.
+> - Ready-to-deploy backend manifests are included: [render.yaml](render.yaml) (Render with Node 22 + persistent disk) and [Dockerfile](Dockerfile) (Fly.io / Railway / Koyeb with `/data` volume).
 
 ## What it does
 

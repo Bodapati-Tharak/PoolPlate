@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: poolplate-api
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_PATH
+        value: /var/data/campuspool.db
+      - key: SIM_SPEED
+        value: "60"
+      - key: POOL_WINDOW_SECONDS
+        value: "180"
+      - key: SAMPLE_POOL_WINDOW_SECONDS
+        value: "1800"
+      - key: CORS_ORIGIN
+        value: https://bodapati-tharak.github.io
+    disk:
+      name: poolplate-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
