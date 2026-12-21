@@ -1521,82 +1521,164 @@
     }
   }
 
-  function resolveApiMode() {
+  function getCandidateBackend() {
     const params = new URLSearchParams(window.location.search);
     const paramApi = params.get('api');
     if (paramApi) {
       if (paramApi === 'demo') {
-        window.sessionStorage.removeItem(API_BASE_KEY);
-        return { mode: 'demo', base: '' };
+        try { window.sessionStorage.removeItem(API_BASE_KEY); } catch {}
+        return { mode: 'demo', base: '', reason: 'Demo mode requested via ?api=demo.' };
       }
-      const cleaned = paramApi.replace(/\/+$/, '');
-      window.sessionStorage.setItem(API_BASE_KEY, cleaned);
-      return { mode: 'remote', base: cleaned };
+      const cleaned = paramApi.trim().replace(/\/+$/, '');
+      try { window.sessionStorage.setItem(API_BASE_KEY, cleaned); } catch {}
+      return { mode: 'remote', base: cleaned, reason: '' };
     }
     const globalBase = typeof window.POOLPLATE_API_BASE === 'string'
       ? window.POOLPLATE_API_BASE.trim().replace(/\/+$/, '')
       : '';
-    if (globalBase) return { mode: 'remote', base: globalBase };
+    if (globalBase) return { mode: 'remote', base: globalBase, reason: '' };
 
-    const savedBase = (window.sessionStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/+$/, '');
-    if (savedBase) return { mode: 'remote', base: savedBase };
+    let savedBase = '';
+    try { savedBase = (window.sessionStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/+$/, ''); } catch {}
+    if (savedBase) return { mode: 'remote', base: savedBase, reason: '' };
 
     const host = window.location.hostname;
     if (host.endsWith('.github.io') || window.location.protocol === 'file:') {
-      return { mode: 'demo', base: '' };
+      return {
+        mode: 'demo',
+        base: '',
+        reason: 'No live backend URL is configured for GitHub Pages static hosting.',
+      };
     }
-    return { mode: 'server', base: '' };
+    return { mode: 'server', base: '', reason: '' };
   }
 
-  const resolved = resolveApiMode();
+  let current = getCandidateBackend();
+  let resolvePromise = null;
 
-  function renderDemoBanner() {
-    if (resolved.mode !== 'demo') return;
-    const attach = () => {
-      if (document.getElementById('poolplate-demo-banner')) return;
-      const bar = document.createElement('div');
+  function syncDemoBanner() {
+    const apply = () => {
+      const existing = document.getElementById('poolplate-demo-banner');
+      if (current.mode !== 'demo') {
+        if (existing) existing.remove();
+        return;
+      }
+      const bar = existing || document.createElement('div');
       bar.id = 'poolplate-demo-banner';
       bar.style.cssText =
         'background:#fff2e6;color:#9a3412;border-bottom:1px solid #ffd5b0;' +
         'font-size:0.78rem;text-align:center;padding:6px 12px;line-height:1.35;';
-      bar.textContent =
-        'Browser Demo Mode (GitHub Pages static hosting) — all Campus Pool & Relay features run locally in this browser (synced across tabs via localStorage).';
-      document.body.insertBefore(bar, document.body.firstChild);
+      bar.textContent = '';
+
+      const detail = current.reason
+        ? `Browser Demo Mode (${current.reason}) — data is saved locally in this browser only.`
+        : 'Browser Demo Mode — backend unavailable, data is saved locally in this browser only.';
+      bar.appendChild(document.createTextNode(detail));
+
+      if (current.retryBase !== undefined && current.retryMode) {
+        const spacer = document.createTextNode(' ');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Retry live backend';
+        btn.style.cssText =
+          'margin-left:6px;padding:2px 8px;font-size:0.74rem;border-radius:6px;' +
+          'border:1px solid #e06a0b;background:#fff;color:#9a3412;cursor:pointer;';
+        btn.addEventListener('click', () => {
+          window.location.reload();
+        });
+        bar.appendChild(spacer);
+        bar.appendChild(btn);
+      }
+
+      if (!existing && document.body) {
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
     };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', attach);
+      document.addEventListener('DOMContentLoaded', apply, { once: true });
     } else {
-      attach();
+      apply();
     }
   }
 
-  renderDemoBanner();
+  async function probeBackend(mode, base) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const url = mode === 'remote' ? `${base}/api/health` : '/api/health';
+      const res = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return Boolean(data && data.ok === true);
+    } catch {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
-  window.poolPlateMode = resolved.mode;
-  window.poolPlateFetch = function poolPlateFetch(url, opts) {
-    if (resolved.mode === 'demo' && typeof url === 'string' && url.startsWith('/api/')) {
+  function ensureResolved() {
+    if (resolvePromise) return resolvePromise;
+    resolvePromise = (async () => {
+      const candidate = getCandidateBackend();
+      if (candidate.mode === 'demo') {
+        current = candidate;
+      } else {
+        const ok = await probeBackend(candidate.mode, candidate.base);
+        if (ok) {
+          current = { mode: candidate.mode, base: candidate.base, reason: '' };
+        } else {
+          const label = candidate.base || window.location.origin;
+          current = {
+            mode: 'demo',
+            base: '',
+            reason: `backend at ${label} is unreachable`,
+            retryMode: candidate.mode,
+            retryBase: candidate.base,
+          };
+        }
+      }
+      window.poolPlateMode = current.mode;
+      window.poolPlateApiBase = current.base;
+      syncDemoBanner();
+      return current;
+    })();
+    return resolvePromise;
+  }
+
+  window.poolPlateMode = current.mode;
+  window.poolPlateApiBase = current.base;
+  window.poolPlateReady = ensureResolved();
+
+  window.poolPlateFetch = async function poolPlateFetch(url, opts) {
+    const active = await ensureResolved();
+    if (active.mode === 'demo' && typeof url === 'string' && url.startsWith('/api/')) {
       const method = (opts && opts.method ? opts.method : 'GET').toUpperCase();
       let body;
       if (opts && typeof opts.body === 'string' && opts.body.length > 0) {
         try {
           body = JSON.parse(opts.body);
         } catch {
-          return Promise.resolve({
+          return {
             ok: false,
             status: 400,
             json: async () => ({ error: 'Invalid JSON body.' }),
-          });
+          };
         }
       }
       const res = handleDemoRequest(method, url, body);
-      return Promise.resolve({
+      return {
         ok: res.status >= 200 && res.status < 300,
         status: res.status,
         json: async () => res.data,
-      });
+      };
     }
-    const target = resolved.mode === 'remote' && url.startsWith('/api/')
-      ? `${resolved.base}${url}`
+    const target = active.mode === 'remote' && url.startsWith('/api/')
+      ? `${active.base}${url}`
       : url;
     return fetch(target, opts);
   };
